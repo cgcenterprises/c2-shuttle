@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#000000">
+<title>C² Shuttle — Private car, Windsor to Detroit Metro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000;
+    --surface: #0a0a0a;
+    --surface-elev: #131313;
+    --surface-hi: #1a1a1a;
+
+    --brand: #1e56e7;
+    --brand-hover: #4776ee;
+    --brand-soft: rgba(30, 86, 231, 0.09);
+
+    --grey: #8a8a8a;
+    --grey-light: #b4b4b4;
+
+    --text: #fff;
+    --text-soft: rgba(255,255,255,0.72);
+    --text-mute: rgba(255,255,255,0.5);
+    --text-faint: rgba(255,255,255,0.3);
+
+    --line: rgba(255,255,255,0.07);
+    --line-hi: rgba(255,255,255,0.14);
+
+    --success: #4ade80;
+    --error: #f87171;
+
+    --display: 'Space Grotesk', -apple-system, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { overflow-x: hidden; }
+  body {
+    font-family: var(--display);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    font-size: 16px;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    min-height: 100vh;
+  }
+
+  .app { max-width: 480px; margin: 0 auto; background: var(--bg); min-height: 100vh; position: relative; }
+
+  .view { display: none; min-height: 100vh; padding-bottom: 120px; }
+  .view.active { display: block; }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 24px;
+    position: sticky;
+    top: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 100;
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .nav-brand-mark {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .nav-brand-mark svg { width: 100%; height: 100%; }
+  .nav-brand-name {
+    font-family: var(--display);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .nav-brand-name sup {
+    font-size: 0.62em;
+    font-weight: 500;
+    top: -0.5em;
+    color: var(--grey);
+  }
+  .nav-link {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-soft);
+    text-decoration: none;
+    padding: 6px 0;
+    letter-spacing: 0.02em;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+  .nav-link:hover { color: var(--text); }
+
+  .back {
+    background: none;
+    border: none;
+    color: var(--text-soft);
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 6px 0;
+    letter-spacing: 0.02em;
+  }
+  .back:hover { color: var(--text); }
+
+  /* HERO */
+  .hero { padding: 60px 24px 80px; text-align: center; }
+  .hero-mark {
+    width: 132px;
+    height: 132px;
+    margin: 0 auto 40px;
+    display: block;
+  }
+  .hero-tagline {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--brand);
+    letter-spacing: 0.28em;
+    margin-bottom: 28px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: var(--display);
+    font-size: clamp(32px, 8vw, 40px);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    margin-bottom: 20px;
+    max-width: 340px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero-sub {
+    color: var(--text-mute);
+    font-size: 15px;
+    line-height: 1.55;
+    max-width: 320px;
+    margin: 0 auto 40px;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    padding: 16px 32px;
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    border-radius: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.15s;
+  }
+  .btn:hover, .btn:active { opacity: 0.88; }
+  .btn.full { display: block; width: 100%; text-align: center; padding: 17px; }
+  .btn.primary { background: var(--brand); color: var(--bg); }
+  .btn.primary:hover { background: var(--brand-hover); opacity: 1; }
+  .btn.ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--line-hi);
+  }
+  .btn.ghost:hover { border-color: var(--text); opacity: 1; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .rule { height: 1px; background: var(--line); margin: 0 24px; }
+
+  /* FARE CALLOUT — restrained */
+  .fare-callout {
+    padding: 0 24px 40px;
+    text-align: center;
+  }
+  .fare-line {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 12px;
+    justify-content: center;
+  }
+  .fare-line-num {
+    font-family: var(--display);
+    font-size: 36px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  .fare-line-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    letter-spacing: 0.04em;
+    text-align: left;
+    line-height: 1.4;
+  }
+  .fare-line-meta div { display: block; }
+
+  /* SECTIONS */
+  .section { padding: 56px 24px; }
+  .section-index {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--grey);
+    margin-bottom: 20px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    letter-spacing: 0.04em;
+  }
+  .section-index-name { color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.14em; }
+  .section h2 {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+    max-width: 380px;
+  }
+  .section-lede {
+    font-size: 15px;
+    color: var(--text-soft);
+    line-height: 1.6;
+    max-width: 380px;
+  }
+
+  /* Route diagram — line + dots */
+  .route {
+    margin-top: 40px;
+    padding: 32px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .route-line {
+    display: grid;
+    grid-template-columns: 12px 1fr;
+    gap: 20px;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .route-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--brand);
+    margin-top: 6px;
+  }
+  .route-dot.empty {
+    background: transparent;
+    border: 1px solid var(--brand);
+  }
+  .route-stem {
+    grid-column: 1;
+    width: 1px;
+    height: 32px;
+    background: var(--line-hi);
+    margin-left: 5px;
+    margin-bottom: 8px;
+  }
+  .route-name {
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin-bottom: 3px;
+  }
+  .route-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    letter-spacing: 0.02em;
+  }
+  .route-meta {
+    margin-top: 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    letter-spacing: 0.02em;
+  }
+
+  /* Attributes list */
+  .attributes {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .attribute {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 20px;
+  }
+  .attribute-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--brand);
+    padding-top: 3px;
+    letter-spacing: 0.04em;
+  }
+  .attribute-h {
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .attribute-body {
+    font-size: 14px;
+    color: var(--text-soft);
+    line-height: 1.55;
+    max-width: 340px;
+  }
+
+  /* FOOTER */
+  .footer {
+    padding: 48px 24px 32px;
+    border-top: 1px solid var(--line);
+    margin-top: 24px;
+  }
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .footer-brand-mark { width: 24px; height: 24px; }
+  .footer-brand-name {
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .footer-brand-name sup { font-size: 0.62em; color: var(--grey); top: -0.5em; }
+  .footer-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    letter-spacing: 0.02em;
+    line-height: 1.9;
+  }
+  .footer-meta a { color: var(--text-mute); text-decoration: none; }
+  .footer-meta a:hover { color: var(--text); }
+
+  /* BOOKING */
+  .booking-head { padding: 12px 24px 0; }
+  .step-index {
+    display: flex;
+    gap: 4px;
+    margin: 16px 0 32px;
+  }
+  .step-index div {
+    flex: 1;
+    height: 1px;
+    background: var(--surface-hi);
+  }
+  .step-index div.active { background: var(--brand); }
+  .step-index div.done { background: var(--text-mute); }
+
+  .step-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--brand);
+    margin-bottom: 10px;
+    letter-spacing: 0.04em;
+  }
+  .step-title {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+    max-width: 320px;
+  }
+
+  .booking-body { padding: 0 24px; }
+
+  /* FIELDS */
+  .field { margin-bottom: 22px; }
+  .field-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    margin-bottom: 8px;
+    letter-spacing: 0.02em;
+  }
+  .field-label .optional { color: var(--text-faint); margin-left: 6px; font-size: 10px; }
+  .field-input, .field-select, .field-textarea {
+    width: 100%;
+    background: var(--surface-elev);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 13px 14px;
+    color: var(--text);
+    font-family: var(--display);
+    font-size: 15px;
+    font-weight: 400;
+    transition: border-color 0.15s, background 0.15s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field-input:focus, .field-select:focus, .field-textarea:focus {
+    outline: none;
+    border-color: var(--brand);
+    background: var(--surface-hi);
+  }
+  .field-input::placeholder { color: var(--text-faint); }
+  .field-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%238a8a8a' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 40px;
+  }
+  .field-textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* OPTIONS */
+  .options-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .option {
+    background: var(--surface-elev);
+    border: 1px solid var(--line);
+    padding: 13px 12px;
+    border-radius: 2px;
+    cursor: pointer;
+    text-align: center;
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-soft);
+    transition: all 0.15s;
+  }
+  .option:hover { border-color: var(--line-hi); color: var(--text); }
+  .option.selected {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    color: var(--text);
+  }
+  .option-note {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 3px;
+    letter-spacing: 0.02em;
+  }
+  .option.selected .option-note { color: var(--brand); }
+
+  /* DATE STRIP */
+  .date-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .date-strip::-webkit-scrollbar { display: none; }
+  .date-day {
+    background: var(--surface-elev);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 12px 0;
+    min-width: 58px;
+    text-align: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .date-day:hover { border-color: var(--line-hi); }
+  .date-day.active {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .date-day-dow {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+  }
+  .date-day.active .date-day-dow { color: var(--brand); }
+  .date-day-num {
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .date-day-month {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-faint);
+    letter-spacing: 0.04em;
+    margin-top: 4px;
+  }
+
+  /* TIME GRID */
+  .time-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .time-slot {
+    background: var(--surface-elev);
+    border: 1px solid var(--line);
+    padding: 11px 6px;
+    border-radius: 2px;
+    text-align: center;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text);
+    letter-spacing: 0.02em;
+    transition: all 0.15s;
+  }
+  .time-slot:hover { border-color: var(--line-hi); }
+  .time-slot.active {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .time-slot.unavailable {
+    opacity: 0.28;
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+  .availability-meta {
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    letter-spacing: 0.02em;
+  }
+  .availability-loading {
+    color: var(--text-mute);
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: center;
+    padding: 20px;
+    letter-spacing: 0.02em;
+  }
+  .availability-empty {
+    color: var(--text-mute);
+    font-size: 13px;
+    text-align: center;
+    padding: 16px;
+    background: var(--surface-elev);
+    border-radius: 2px;
+    border: 1px solid var(--line);
+  }
+
+  /* SUMMARY */
+  .summary {
+    background: var(--surface-elev);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 4px 16px;
+    margin-bottom: 20px;
+  }
+  .summary-row {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: flex-start;
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    letter-spacing: 0.02em;
+    padding-top: 2px;
+  }
+  .summary-value {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .summary-value em {
+    color: var(--text-mute);
+    font-style: normal;
+    font-size: 12px;
+    display: block;
+    margin-top: 2px;
+    font-family: var(--mono);
+    letter-spacing: 0.02em;
+  }
+
+  /* BREAKDOWN */
+  .breakdown {
+    background: var(--surface-elev);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+  .breakdown-row.subtle { color: var(--text-mute); font-size: 13px; }
+  .breakdown-row .incl { color: var(--brand); font-family: var(--mono); font-size: 11px; }
+  .breakdown-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-top: 12px;
+    margin-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .breakdown-total-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    letter-spacing: 0.02em;
+  }
+  .breakdown-total-amount {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  /* NOTE */
+  .note {
+    background: var(--brand-soft);
+    border-left: 2px solid var(--brand);
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--text-soft);
+    line-height: 1.55;
+  }
+  .note strong { color: var(--text); font-weight: 500; }
+
+  /* PAYMENT */
+  .pm-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .pm-tab {
+    background: var(--surface-elev);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 12px;
+    text-align: center;
+    font-family: var(--display);
+    font-size: 13px;
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pm-tab.active {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    color: var(--text);
+  }
+
+  .stripe-block {
+    background: var(--surface-elev);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .stripe-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    letter-spacing: 0.02em;
+  }
+  .stripe-mark { color: #635bff; font-weight: 500; }
+
+  /* STICKY FOOTER */
+  .booking-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: 480px;
+    margin: 0 auto;
+    background: linear-gradient(to top, var(--bg) 78%, rgba(0,0,0,0));
+    padding: 24px 24px 26px;
+    z-index: 90;
+  }
+  .booking-footer-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+  }
+  .booking-footer-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    letter-spacing: 0.02em;
+  }
+  .booking-footer-amount {
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .booking-footer-amount small {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    margin-left: 6px;
+  }
+
+  /* CONFIRMATION */
+  .confirm { padding: 60px 24px 40px; text-align: center; }
+  .confirm-mark {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 32px;
+    border: 1px solid var(--brand);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .confirm-mark svg { width: 24px; height: 24px; }
+  .confirm-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--brand);
+    letter-spacing: 0.14em;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .confirm h2 {
+    font-family: var(--display);
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    margin-bottom: 14px;
+    line-height: 1.15;
+  }
+  .confirm-sub {
+    color: var(--text-mute);
+    font-size: 14px;
+    margin-bottom: 36px;
+    line-height: 1.55;
+  }
+  .booking-id {
+    font-family: var(--mono);
+    color: var(--brand);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+  .next-steps { text-align: left; margin-top: 40px; }
+  .next-steps-h {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--grey);
+    letter-spacing: 0.14em;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .ns-item {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+    align-items: baseline;
+  }
+  .ns-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--brand);
+    letter-spacing: 0.02em;
+  }
+  .ns-text {
+    font-size: 13px;
+    color: var(--text-soft);
+    line-height: 1.55;
+  }
+
+  /* PROCESSING */
+  .processing {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.94);
+    backdrop-filter: blur(10px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .processing.active { display: flex; }
+  .processing-mark {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line-hi);
+    border-top-color: var(--brand);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 20px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .processing-text {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-soft);
+    letter-spacing: 0.02em;
+  }
+
+  @media (min-width: 540px) {
+    .app { box-shadow: 0 0 60px rgba(0,0,0,0.5); }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <!-- C² Shuttle mark: broken blue ring, white C, grey ², curved SHUTTLE -->
+    <symbol id="mark" viewBox="0 0 200 200">
+      <!-- Left arc -->
+      <path d="M 90 18 A 82 82 0 0 0 90 182" stroke="#1e56e7" stroke-width="7" fill="none" stroke-linecap="butt"/>
+      <!-- Right arc -->
+      <path d="M 110 18 A 82 82 0 0 1 110 182" stroke="#1e56e7" stroke-width="7" fill="none" stroke-linecap="butt"/>
+      <!-- Central C -->
+      <text x="100" y="128" font-family="Space Grotesk, sans-serif" font-size="130" font-weight="500" fill="#ffffff" text-anchor="middle">C</text>
+      <!-- Superscript ² -->
+      <text x="146" y="74" font-family="Space Grotesk, sans-serif" font-size="40" font-weight="500" fill="#8a8a8a" text-anchor="middle">2</text>
+      <!-- SHUTTLE curved along bottom -->
+      <path id="mark-shuttle-curve" d="M 54 150 A 58 58 0 0 0 146 150" fill="none"/>
+      <text font-family="Space Grotesk, sans-serif" font-size="17" font-weight="600" fill="#8a8a8a" letter-spacing="3">
+        <textPath href="#mark-shuttle-curve" startOffset="50%" text-anchor="middle">SHUTTLE</textPath>
+      </text>
+    </symbol>
+
+    <!-- Mini mark for nav (no bottom text) -->
+    <symbol id="mark-mini" viewBox="0 0 200 200">
+      <path d="M 90 22 A 78 78 0 0 0 90 178" stroke="#1e56e7" stroke-width="9" fill="none"/>
+      <path d="M 110 22 A 78 78 0 0 1 110 178" stroke="#1e56e7" stroke-width="9" fill="none"/>
+      <text x="100" y="132" font-family="Space Grotesk, sans-serif" font-size="130" font-weight="500" fill="#ffffff" text-anchor="middle">C</text>
+      <text x="146" y="78" font-family="Space Grotesk, sans-serif" font-size="42" font-weight="500" fill="#8a8a8a" text-anchor="middle">2</text>
+    </symbol>
+
+    <symbol id="check" viewBox="0 0 24 24">
+      <path d="M4 12l5 5L20 6" stroke="#1e56e7" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <div class="processing" id="processing">
+    <div class="processing-mark"></div>
+    <div class="processing-text">Confirming reservation</div>
+  </div>
+
+  <!-- ================================================ HOME ================================================ -->
+  <div class="view active" id="view-home">
+    <nav class="nav">
+      <a class="nav-brand" href="#" onclick="event.preventDefault();go('home');">
+        <span class="nav-brand-mark"><svg><use href="#mark-mini"/></svg></span>
+        <span class="nav-brand-name">C<sup>2</sup> Shuttle</span>
+      </a>
+      <button class="nav-link" onclick="go('booking')">Book →</button>
+    </nav>
+
+    <section class="hero">
+      <svg class="hero-mark"><use href="#mark"/></svg>
+      <div class="hero-tagline">Comfort · Convenient</div>
+      <h1>Private car service across the border.</h1>
+      <p class="hero-sub">Between Windsor-Essex and Detroit Metropolitan Airport — for travellers who'd rather be reading than driving.</p>
+      <a href="#" class="btn primary" onclick="event.preventDefault();go('booking');">Reserve a seat</a>
+    </section>
+
+    <div class="fare-callout">
+      <div class="fare-line">
+        <div class="fare-line-num">$169</div>
+        <div class="fare-line-meta">
+          <div>CAD, one way</div>
+          <div style="color:var(--text-faint);">Up to 6 passengers</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule"></div>
+
+    <!-- Route -->
+    <section class="section">
+      <div class="section-index">
+        <span>01</span>
+        <span class="section-index-name">The Route</span>
+      </div>
+      <h2>Ninety kilometres, one border.</h2>
+      <p class="section-lede">The Detroit-Windsor Tunnel or the Ambassador Bridge — whichever is moving. We watch both in real time and route accordingly, then hand you off at the terminal door.</p>
+
+      <div class="route">
+        <div class="route-line">
+          <div class="route-dot empty"></div>
+          <div>
+            <div class="route-name">Windsor &amp; Essex County</div>
+            <div class="route-sub">Home / hotel / office pickup</div>
+          </div>
+        </div>
+        <div class="route-stem"></div>
+        <div class="route-line">
+          <div class="route-dot"></div>
+          <div>
+            <div class="route-name">Detroit Metropolitan (DTW)</div>
+            <div class="route-sub">McNamara &amp; North Terminal</div>
+          </div>
+        </div>
+        <div class="route-meta">Typical crossing 45 – 75 minutes · Reversed on return</div>
+      </div>
+    </section>
+
+    <div class="rule"></div>
+
+    <!-- Attributes -->
+    <section class="section">
+      <div class="section-index">
+        <span>02</span>
+        <span class="section-index-name">Standard</span>
+      </div>
+      <h2>What you can expect.</h2>
+
+      <div class="attributes">
+        <div class="attribute">
+          <div class="attribute-num">01</div>
+          <div>
+            <div class="attribute-h">A flat fare, quoted upfront</div>
+            <p class="attribute-body">$169 CAD one way, $338 return. Tolls and border charges included. No surge, no seat-by-seat pricing.</p>
+          </div>
+        </div>
+        <div class="attribute">
+          <div class="attribute-num">02</div>
+          <div>
+            <div class="attribute-h">Drivers who know the crossing</div>
+            <p class="attribute-body">Border-experienced. If a lane is delayed, we know before you do and adjust before it becomes a problem.</p>
+          </div>
+        </div>
+        <div class="attribute">
+          <div class="attribute-num">03</div>
+          <div>
+            <div class="attribute-h">Flight-aware on arrival</div>
+            <p class="attribute-body">Give us your flight number and we'll adjust pickup timing. If your plane lands late, we do too.</p>
+          </div>
+        </div>
+        <div class="attribute">
+          <div class="attribute-num">04</div>
+          <div>
+            <div class="attribute-h">Six seats, one vehicle</div>
+            <p class="attribute-body">A Mercedes-Benz Sprinter or similar. Room for luggage. Water on board. Quiet if you want quiet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div style="padding: 24px 24px 40px;">
+      <a href="#" class="btn primary full" onclick="event.preventDefault();go('booking');">Reserve a seat</a>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-brand">
+        <span class="footer-brand-mark"><svg><use href="#mark-mini"/></svg></span>
+        <span class="footer-brand-name">C<sup>2</sup> Shuttle</span>
+      </div>
+      <div class="footer-meta">
+        Private car service · Windsor-Essex, Ontario<br>
+        Established 2027 · CVOR · US DOT registered<br>
+        <a href="tel:5195550000">(519) 555-0000</a> · <a href="mailto:hello@c2shuttle.ca">hello@c2shuttle.ca</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================================================ BOOKING · STEP 1 ================================================ -->
+  <div class="view" id="view-booking">
+    <nav class="nav">
+      <button class="back" onclick="go('home')">← Back</button>
+      <a class="nav-brand" href="#" onclick="event.preventDefault();go('home');">
+        <span class="nav-brand-mark"><svg><use href="#mark-mini"/></svg></span>
+        <span class="nav-brand-name">C<sup>2</sup> Shuttle</span>
+      </a>
+      <div style="width:40px;"></div>
+    </nav>
+
+    <div class="booking-head">
+      <div class="step-index">
+        <div class="active"></div>
+        <div></div>
+        <div></div>
+      </div>
+      <div class="step-meta">01 · Trip</div>
+      <h2 class="step-title">The details of your trip.</h2>
+    </div>
+
+    <div class="booking-body">
+      <div class="field">
+        <label class="field-label">Direction</label>
+        <div class="options-row">
+          <div class="option selected" data-direction="to-dtw" onclick="selectOpt(this,'direction')">
+            Windsor → DTW
+            <span class="option-note">To airport</span>
+          </div>
+          <div class="option" data-direction="from-dtw" onclick="selectOpt(this,'direction')">
+            DTW → Windsor
+            <span class="option-note">From airport</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Trip</label>
+        <div class="options-row">
+          <div class="option selected" data-tripType="one-way" onclick="selectOpt(this,'tripType');updateFare();">
+            One way
+            <span class="option-note">$169</span>
+          </div>
+          <div class="option" data-tripType="round-trip" onclick="selectOpt(this,'tripType');updateFare();">
+            Round trip
+            <span class="option-note">$338</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Pickup address</label>
+        <input type="text" class="field-input" id="pickup" placeholder="Street, city, postal code">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Date</label>
+        <div class="date-strip" id="date-strip"></div>
+      </div>
+
+      <div class="field" id="time-field" style="display:none;">
+        <label class="field-label">Pickup time <span id="time-count" class="optional"></span></label>
+        <div class="time-grid" id="time-grid"></div>
+        <div class="availability-meta" id="availability-meta"></div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Passengers</label>
+        <select class="field-select" id="passengers">
+          <option value="1">1 passenger</option>
+          <option value="2">2 passengers</option>
+          <option value="3">3 passengers</option>
+          <option value="4">4 passengers</option>
+          <option value="5">5 passengers</option>
+          <option value="6">6 passengers (max)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Flight number <span class="optional">Optional</span></label>
+        <input type="text" class="field-input" id="flight" placeholder="DL 2412">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Notes for driver <span class="optional">Optional</span></label>
+        <textarea class="field-textarea" id="notes" placeholder="Luggage count, child seats, accessibility needs…"></textarea>
+      </div>
+    </div>
+
+    <div class="booking-footer">
+      <div class="booking-footer-meta">
+        <div class="booking-footer-label">Total fare</div>
+        <div class="booking-footer-amount">$<span id="bf-total">169</span><small>CAD</small></div>
+      </div>
+      <button class="btn primary full" onclick="toStep2()">Continue</button>
+    </div>
+  </div>
+
+  <!-- ================================================ BOOKING · STEP 2 ================================================ -->
+  <div class="view" id="view-confirm">
+    <nav class="nav">
+      <button class="back" onclick="go('booking')">← Back</button>
+      <a class="nav-brand" href="#" onclick="event.preventDefault();go('home');">
+        <span class="nav-brand-mark"><svg><use href="#mark-mini"/></svg></span>
+        <span class="nav-brand-name">C<sup>2</sup> Shuttle</span>
+      </a>
+      <div style="width:40px;"></div>
+    </nav>
+
+    <div class="booking-head">
+      <div class="step-index">
+        <div class="done"></div>
+        <div class="active"></div>
+        <div></div>
+      </div>
+      <div class="step-meta">02 · Contact</div>
+      <h2 class="step-title">Review and share your details.</h2>
+    </div>
+
+    <div class="booking-body">
+      <div class="summary">
+        <div class="summary-row">
+          <div class="summary-label">Route</div>
+          <div class="summary-value" id="sum-route">Windsor → DTW</div>
+        </div>
+        <div class="summary-row">
+          <div class="summary-label">Trip</div>
+          <div class="summary-value" id="sum-trip">One way</div>
+        </div>
+        <div class="summary-row">
+          <div class="summary-label">Date</div>
+          <div class="summary-value" id="sum-date">—</div>
+        </div>
+        <div class="summary-row">
+          <div class="summary-label">Pickup</div>
+          <div class="summary-value" id="sum-pickup">—</div>
+        </div>
+        <div class="summary-row">
+          <div class="summary-label">Passengers</div>
+          <div class="summary-value" id="sum-pax">1</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Full name</label>
+        <input type="text" class="field-input" id="name" placeholder="First and last">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Email</label>
+          <input type="email" class="field-input" id="email" placeholder="you@email.com">
+        </div>
+        <div class="field">
+          <label class="field-label">Mobile</label>
+          <input type="tel" class="field-input" id="phone" placeholder="(519) 555-0100">
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <div class="breakdown-row">
+          <span>Base fare</span>
+          <span id="bd-base">$169.00</span>
+        </div>
+        <div class="breakdown-row subtle">
+          <span>Tolls &amp; border</span>
+          <span class="incl">Included</span>
+        </div>
+        <div class="breakdown-row subtle">
+          <span>HST (13%)</span>
+          <span class="incl">Included</span>
+        </div>
+        <div class="breakdown-total">
+          <span class="breakdown-total-label">Total · CAD</span>
+          <span class="breakdown-total-amount" id="bd-total">$169</span>
+        </div>
+      </div>
+
+      <div class="note">
+        <strong>Cancellation.</strong> Free up to six hours before pickup. Within six hours, 50% retained. No-shows charged in full.
+      </div>
+    </div>
+
+    <div class="booking-footer">
+      <button class="btn primary full" onclick="toStep3()">Continue to payment</button>
+    </div>
+  </div>
+
+  <!-- ================================================ BOOKING · STEP 3 ================================================ -->
+  <div class="view" id="view-pay">
+    <nav class="nav">
+      <button class="back" onclick="go('confirm')">← Back</button>
+      <a class="nav-brand" href="#" onclick="event.preventDefault();go('home');">
+        <span class="nav-brand-mark"><svg><use href="#mark-mini"/></svg></span>
+        <span class="nav-brand-name">C<sup>2</sup> Shuttle</span>
+      </a>
+      <div style="width:40px;"></div>
+    </nav>
+
+    <div class="booking-head">
+      <div class="step-index">
+        <div class="done"></div>
+        <div class="done"></div>
+        <div class="active"></div>
+      </div>
+      <div class="step-meta">03 · Payment</div>
+      <h2 class="step-title">Secure your reservation.</h2>
+    </div>
+
+    <div class="booking-body">
+      <div class="pm-tabs">
+        <div class="pm-tab active" onclick="selectPM(this,'card')">Card</div>
+        <div class="pm-tab" onclick="selectPM(this,'apple')">Apple / Google Pay</div>
+      </div>
+
+      <div class="stripe-block">
+        <div class="stripe-head">
+          <span>Secured by</span>
+          <span class="stripe-mark">stripe</span>
+        </div>
+        <div class="field">
+          <label class="field-label">Card number</label>
+          <input type="text" class="field-input" id="card" placeholder="4242 4242 4242 4242" maxlength="19">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Expiry</label>
+            <input type="text" class="field-input" id="exp" placeholder="MM / YY" maxlength="7">
+          </div>
+          <div class="field">
+            <label class="field-label">CVC</label>
+            <input type="text" class="field-input" id="cvc" placeholder="123" maxlength="4">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label class="field-label">Postal code</label>
+          <input type="text" class="field-input" id="postal" placeholder="N9A 1A1">
+        </div>
+      </div>
+
+      <div class="note" style="background:rgba(255,255,255,0.03);border-left-color:var(--text-mute);">
+        <strong>Demo mode.</strong> No real payment is processed. Any test values complete the flow.
+      </div>
+    </div>
+
+    <div class="booking-footer">
+      <div class="booking-footer-meta">
+        <div class="booking-footer-label">Charging now</div>
+        <div class="booking-footer-amount">$<span id="bf-total-3">169</span><small>CAD</small></div>
+      </div>
+      <button class="btn primary full" onclick="processPayment()">Pay and confirm</button>
+    </div>
+  </div>
+
+  <!-- ================================================ CONFIRMATION ================================================ -->
+  <div class="view" id="view-success">
+    <nav class="nav">
+      <div style="width:50px;"></div>
+      <a class="nav-brand" href="#" onclick="event.preventDefault();resetAndGoHome();">
+        <span class="nav-brand-mark"><svg><use href="#mark-mini"/></svg></span>
+        <span class="nav-brand-name">C<sup>2</sup> Shuttle</span>
+      </a>
+      <div style="width:50px;"></div>
+    </nav>
+
+    <div class="confirm">
+      <div class="confirm-mark"><svg><use href="#check"/></svg></div>
+      <div class="confirm-eyebrow">Reservation confirmed</div>
+      <h2>You're booked.</h2>
+      <p class="confirm-sub">Confirmation <span class="booking-id" id="booking-id">C2S-000000</span><br>Receipt on the way to <span id="conf-email" style="color:var(--brand);">you</span></p>
+
+      <div class="summary" style="text-align:left;">
+        <div class="summary-row">
+          <div class="summary-label">Route</div>
+          <div class="summary-value" id="cs-route">—</div>
+        </div>
+        <div class="summary-row">
+          <div class="summary-label">Date</div>
+          <div class="summary-value" id="cs-date">—</div>
+        </div>
+        <div class="summary-row">
+          <div class="summary-label">Pickup</div>
+          <div class="summary-value" id="cs-pickup">—</div>
+        </div>
+        <div class="summary-row">
+          <div class="summary-label">Total paid</div>
+          <div class="summary-value" id="cs-total" style="color:var(--brand);">$169 CAD</div>
+        </div>
+      </div>
+
+      <div class="next-steps">
+        <div class="next-steps-h">What's next</div>
+        <div class="ns-item">
+          <div class="ns-num">01</div>
+          <div class="ns-text">Within two hours, your driver's name and number arrive by text.</div>
+        </div>
+        <div class="ns-item">
+          <div class="ns-num">02</div>
+          <div class="ns-text">Day of: driver texts on arrival at your pickup. We track your flight if you gave us the number.</div>
+        </div>
+        <div class="ns-item">
+          <div class="ns-num">03</div>
+          <div class="ns-text">Any changes, reply to your confirmation or call (519) 555-0000.</div>
+        </div>
+      </div>
+
+      <button class="btn ghost full" style="margin-top: 40px;" onclick="resetAndGoHome()">Done</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const state = {
+    direction: 'to-dtw',
+    tripType: 'one-way',
+    pickup: '',
+    date: '', time: '',
+    passengers: '1',
+    flight: '',
+    notes: '',
+    name: '', email: '', phone: '',
+    pm: 'card',
+  };
+
+  function go(view) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + view).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function selectOpt(el, key) {
+    const parent = el.parentElement;
+    parent.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    state[key] = el.dataset[key];
+  }
+
+  function selectPM(el, value) {
+    document.querySelectorAll('.pm-tab').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    state.pm = value;
+  }
+
+  function updateFare() {
+    const fare = state.tripType === 'round-trip' ? 338 : 169;
+    document.getElementById('bf-total').textContent = fare;
+    document.getElementById('bf-total-3').textContent = fare;
+    document.getElementById('bd-base').textContent = '$' + fare.toFixed(2);
+    document.getElementById('bd-total').textContent = '$' + fare;
+  }
+
+  function toStep2() {
+    state.pickup = document.getElementById('pickup').value;
+    state.passengers = document.getElementById('passengers').value;
+    state.flight = document.getElementById('flight').value;
+    state.notes = document.getElementById('notes').value;
+
+    if (!state.pickup || !state.date || !state.time) {
+      alert('Please fill in the pickup address, and pick a date and available time.');
+      return;
+    }
+
+    const routeText = state.direction === 'to-dtw' ? 'Windsor → DTW' : 'DTW → Windsor';
+    document.getElementById('sum-route').textContent = routeText;
+    document.getElementById('sum-trip').textContent = state.tripType === 'one-way' ? 'One way' : 'Round trip';
+    document.getElementById('sum-date').innerHTML = formatDate(state.date) + '<em>' + formatTime(state.time) + '</em>';
+    document.getElementById('sum-pickup').textContent = state.pickup;
+    document.getElementById('sum-pax').textContent = state.passengers + (state.passengers === '1' ? ' passenger' : ' passengers');
+
+    go('confirm');
+  }
+
+  function toStep3() {
+    state.name = document.getElementById('name').value;
+    state.email = document.getElementById('email').value;
+    state.phone = document.getElementById('phone').value;
+    if (!state.name || !state.email || !state.phone) {
+      alert('Please provide your name, email, and mobile.');
+      return;
+    }
+    go('pay');
+  }
+
+  function processPayment() {
+    const card = document.getElementById('card').value;
+    const exp = document.getElementById('exp').value;
+    const cvc = document.getElementById('cvc').value;
+    if (!card || !exp || !cvc) {
+      alert('Please complete card details. Demo — any values work.');
+      return;
+    }
+
+    document.getElementById('processing').classList.add('active');
+    setTimeout(() => {
+      document.getElementById('processing').classList.remove('active');
+      const id = 'C2S-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('booking-id').textContent = id;
+      document.getElementById('conf-email').textContent = state.email;
+      const routeText = state.direction === 'to-dtw' ? 'Windsor → DTW' : 'DTW → Windsor';
+      document.getElementById('cs-route').textContent = routeText;
+      document.getElementById('cs-date').innerHTML = formatDate(state.date) + '<em>' + formatTime(state.time) + '</em>';
+      document.getElementById('cs-pickup').textContent = state.pickup;
+      const fare = state.tripType === 'round-trip' ? 338 : 169;
+      document.getElementById('cs-total').textContent = '$' + fare + ' CAD';
+      go('success');
+    }, 2000);
+  }
+
+  function resetAndGoHome() {
+    document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+    Object.assign(state, {
+      direction: 'to-dtw', tripType: 'one-way', pickup: '', date: '', time: '',
+      passengers: '1', flight: '', notes: '', name: '', email: '', phone: '', pm: 'card'
+    });
+    document.querySelectorAll('[data-direction]').forEach(o => o.classList.remove('selected'));
+    document.querySelector('[data-direction="to-dtw"]').classList.add('selected');
+    document.querySelectorAll('[data-tripType]').forEach(o => o.classList.remove('selected'));
+    document.querySelector('[data-tripType="one-way"]').classList.add('selected');
+    document.querySelectorAll('.date-day').forEach(d => d.classList.remove('active'));
+    document.getElementById('time-field').style.display = 'none';
+    updateFare();
+    go('home');
+  }
+
+  function formatDate(d) {
+    if (!d) return '—';
+    const date = new Date(d + 'T00:00:00');
+    return date.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+  function formatTime(t) {
+    if (!t) return '';
+    const [h, m] = t.split(':');
+    const hour = parseInt(h, 10);
+    const period = hour >= 12 ? 'PM' : 'AM';
+    const hr12 = hour % 12 || 12;
+    return hr12 + ':' + m + ' ' + period;
+  }
+
+  document.getElementById('card').addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 16);
+    e.target.value = v.replace(/(\d{4})(?=\d)/g, '$1 ');
+  });
+  document.getElementById('exp').addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 4);
+    if (v.length > 2) v = v.slice(0, 2) + ' / ' + v.slice(2);
+    e.target.value = v;
+  });
+
+  // AVAILABILITY
+  const AVAILABILITY_CONFIG = {
+    ENDPOINT: '',
+    USE_MOCK: true,
+    SERVICE: 'shuttle',
+    DAY_START_HOUR: 5,
+    DAY_END_HOUR: 22,
+    SLOT_INTERVAL_MIN: 30,
+    MOCK_BUSY_SLOTS: {
+      1: ['08:00', '08:30', '14:00'],
+      2: ['06:00', '11:30', '15:30', '16:00'],
+      3: ['09:00'],
+      5: ['07:00', '07:30', '13:00', '13:30', '19:00'],
+    },
+  };
+
+  function renderDateStrip() {
+    const strip = document.getElementById('date-strip');
+    strip.innerHTML = '';
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      const iso = d.toISOString().split('T')[0];
+      const dow = d.toLocaleDateString('en-CA', { weekday: 'short' });
+      const month = d.toLocaleDateString('en-CA', { month: 'short' });
+      const el = document.createElement('div');
+      el.className = 'date-day';
+      el.dataset.date = iso;
+      el.dataset.offset = i;
+      el.innerHTML = `<div class="date-day-dow">${dow}</div><div class="date-day-num">${d.getDate()}</div><div class="date-day-month">${month}</div>`;
+      el.onclick = () => selectDate(el, iso, i);
+      strip.appendChild(el);
+    }
+  }
+  function selectDate(el, iso, offset) {
+    document.querySelectorAll('.date-day').forEach(d => d.classList.remove('active'));
+    el.classList.add('active');
+    state.date = iso;
+    state.time = '';
+    document.getElementById('time-field').style.display = 'block';
+    loadTimeSlots(iso, offset);
+  }
+  async function loadTimeSlots(iso, offset) {
+    const grid = document.getElementById('time-grid');
+    const meta = document.getElementById('availability-meta');
+    const counter = document.getElementById('time-count');
+    grid.innerHTML = '<div class="availability-loading" style="grid-column:span 3;">Checking availability…</div>';
+    meta.textContent = '';
+    counter.textContent = '';
+    try {
+      const busy = await fetchBusySlots(iso, offset);
+      const allSlots = generateSlots();
+      const available = allSlots.filter(s => !busy.includes(s));
+      if (available.length === 0) {
+        grid.innerHTML = '<div class="availability-empty" style="grid-column:span 3;">No pickup times available. Try another date.</div>';
+        return;
+      }
+      grid.innerHTML = '';
+      allSlots.forEach(slot => {
+        const isBusy = busy.includes(slot);
+        const el = document.createElement('div');
+        el.className = 'time-slot' + (isBusy ? ' unavailable' : '');
+        el.textContent = formatTime(slot);
+        if (!isBusy) el.onclick = () => selectTime(el, slot);
+        grid.appendChild(el);
+      });
+      counter.textContent = '· ' + available.length + ' open';
+      meta.textContent = 'Live availability';
+    } catch (err) {
+      grid.innerHTML = '<div class="availability-empty" style="grid-column:span 3;">Availability check failed. Try again.</div>';
+    }
+  }
+  function selectTime(el, slot) {
+    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    state.time = slot;
+  }
+  function generateSlots() {
+    const slots = [];
+    for (let h = AVAILABILITY_CONFIG.DAY_START_HOUR; h <= AVAILABILITY_CONFIG.DAY_END_HOUR; h++) {
+      for (let m = 0; m < 60; m += AVAILABILITY_CONFIG.SLOT_INTERVAL_MIN) {
+        slots.push(String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0'));
+      }
+    }
+    return slots;
+  }
+  async function fetchBusySlots(iso, offset) {
+    if (AVAILABILITY_CONFIG.USE_MOCK || !AVAILABILITY_CONFIG.ENDPOINT) {
+      await new Promise(r => setTimeout(r, 350));
+      return AVAILABILITY_CONFIG.MOCK_BUSY_SLOTS[offset] || [];
+    }
+    const url = `${AVAILABILITY_CONFIG.ENDPOINT}&date=${iso}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Availability check failed');
+    const data = await res.json();
+    return data.busy || [];
+  }
+
+  renderDateStrip();
+</script>
+
+</body>
+</html>
